@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-theme="editorial-gold" class="dark-mode">
+<head>
+  <meta charset="utf-8">
+  <title>TestCraftAI</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    // Apply the saved theme before first paint (mirrors ThemeService + themes.ts).
+    (function () {
+      var ids = ['editorial-gold', 'copper-brutalist', 'forest-terminal', 'oxblood-salon', 'paper-ink',
+        'noir-hairline', 'olive-workbench', 'sandstone-soft', 'swiss-mono-grid', 'ember-glow'];
+      var light = { 'paper-ink': true };
+      var setting = null;
+      try {
+        var q = new URLSearchParams(window.location.search).get('theme');
+        if (q && (ids.indexOf(q) >= 0 || q === 'system' || q === 'dark' || q === 'light')) setting = q;
+      } catch (e) {}
+      if (!setting) {
+        try {
+          var saved = JSON.parse(localStorage.getItem('testcraft-settings') || 'null');
+          setting = saved && saved.general && saved.general.theme;
+        } catch (e) {}
+      }
+      if (setting === 'dark') setting = 'editorial-gold';
+      if (setting === 'light') setting = 'paper-ink';
+      if (setting === 'system') {
+        var dark = true;
+        try { dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+        setting = dark ? 'editorial-gold' : 'paper-ink';
+      }
+      if (ids.indexOf(setting) < 0) setting = 'editorial-gold';
+      var root = document.documentElement;
+      root.setAttribute('data-theme', setting);
+      root.classList.remove('dark-mode', 'light-mode');
+      root.classList.add(light[setting] ? 'light-mode' : 'dark-mode');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

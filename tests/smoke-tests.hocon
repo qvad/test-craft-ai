@@ -1,0 +1,115 @@
+/**
+ * Smoke Tests
+ *
+ * Quick sanity checks to verify basic functionality
+ * Run time: ~2-5 minutes
+ */
+
+testcraft {
+  plan {
+    name = "Smoke Tests"
+    description = "Quick sanity checks for core functionality"
+    version = "1.0"
+    tags = ["smoke", "ci", "quick"]
+
+    config {
+      timeout = 300000  # 5 minutes
+      stopOnError = false
+      parallelExecution = true
+    }
+
+    variables {
+      baseUrl = ${?BASE_URL} "https://api.example.com"
+      apiKey = ${?API_KEY}
+    }
+
+    nodes = [
+      {
+        id = "health-check"
+        type = "http-request"
+        name = "API Health Check"
+        config {
+          method = "GET"
+          url = "${variables.baseUrl}/health"
+          timeout = 10000
+          assertions = [
+            { type = "status", expected = 200 }
+            { type = "json-path", path = "$.status", expected = "healthy" }
+            { type = "response-time", maxMs = 1000 }
+          ]
+        }
+      }
+
+      {
+        id = "auth-endpoint"
+        type = "http-request"
+        name = "Authentication Endpoint"
+        dependsOn = ["health-check"]
+        config {
+          method = "POST"
+          url = "${variables.baseUrl}/auth/token"
+          headers {
+            Content-Type = "application/json"
+          }
+          body = """
+            {
+              "grant_type": "client_credentials",
+              "client_id": "test-client",
+              "client_secret": "${variables.apiKey}"
+            }
+          """
+          extractors = [
+            { name = "access_token", type = "json-path", path = "$.access_token" }
+          ]
+          assertions = [
+            { type = "status", expected = 200 }
+            { type = "json-path", path = "$.token_type", expected = "Bearer" }
+          ]
+        }
+      }
+
+      {
+        id = "api-version"
+        type = "http-request"
+        name = "API Version Check"
+        dependsOn = ["health-check"]
+        config {
+          method = "GET"
+          url = "${variables.baseUrl}/version"
+          assertions = [
+            { type = "status", expected = 200 }
+            { type = "json-path", path = "$.version", pattern = "^\\d+\\.\\d+\\.\\d+$" }
+          ]
+        }
+      }
+
+      {
+        id = "database-connectivity"
+        type = "jdbc-request"
+        name = "Database Connection Test"
+        config {
+          driver = "postgresql"
+          connectionString = ${?DB_CONNECTION_STRING}
+          query = "SELECT 1 as health_check"
+          assertions = [
+            { type = "result-count", expected = 1 }
+          ]
+        }
+      }
+
+      {
+        id = "redis-connectivity"
+        type = "redis-request"
+        name = "Redis Connection Test"
+        config {
+          host = ${?REDIS_HOST} "localhost"
+          port = ${?REDIS_PORT} 6379
+          command = "PING"
+          assertions = [
+            { type = "response", expected = "PONG" }
+          ]
+        }
+      }
+    ]
+  }
+}

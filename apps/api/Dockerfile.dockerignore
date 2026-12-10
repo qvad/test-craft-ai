@@ -1,0 +1,14 @@
+# Build context is the repository root (see apps/api/Dockerfile).
+**/node_modules
+**/dist
+**/.turbo
+**/.env
+**/.env.*
+.git
+apps/web
+apps/cli
+apps/mcp
+docs
+examples
+k8s
+jenkins

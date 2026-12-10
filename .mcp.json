@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "testcraft": {
+      "command": "node",
+      "args": ["apps/mcp/dist/index.js"],
+      "env": {
+        "TESTCRAFT_API_URL": "http://localhost:3000"
+      }
+    }
+  }
+}
